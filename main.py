@@ -1,13 +1,9 @@
-#!/usr/bin/env python3
-"""Your Session Has Expired: The One-Line Version That Hurts.
-
-Writes the expired-session one-liner to ``$MAKEFUN_OUTPUT_DIR/entry.txt``
-(default ``/output``), plus a local ``entry.txt`` copy beside this script.
-"""
+"""Entry generator: writes the competition entry to entry.txt."""
 
 import os
-from pathlib import Path
 
+# The entry is the session-expired notice with a twist: everything you were
+# doing has already checked out without you.
 ENTRY = (
     "Your session has expired. Please log in again. Your cart, your "
     "half-finished form, and the last 40 minutes of your life have already "
@@ -15,15 +11,16 @@ ENTRY = (
 )
 
 
-def write_entry() -> Path:
-    destination = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    destination.mkdir(parents=True, exist_ok=True)
-    target = destination / "entry.txt"
-    target.write_text(ENTRY, encoding="utf-8")
-    local_copy = Path(__file__).resolve().parent / "entry.txt"
-    local_copy.write_text(ENTRY, encoding="utf-8")
-    return target
+def main():
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    data = ENTRY.encode("utf-8")
+    with open(os.path.join(out_dir, "entry.txt"), "wb") as f:
+        f.write(data)
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, "entry.txt"), "wb") as f:
+        f.write(data)
 
 
 if __name__ == "__main__":
-    write_entry()
+    main()
